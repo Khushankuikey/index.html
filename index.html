@@ -3,129 +3,145 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Betul District Assistant - बैतूल ज्ञान चैटबॉट</title>
-    <!-- Tailwind CSS CDN -->
+    <title>Betul Assistant by Khushank</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Alpine.js CDN for Smooth UI State -->
+    <!-- Alpine.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body { font-family: 'Inter', sans-serif; background-color: #f0f2f5; }
+        .chat-scroll::-webkit-scrollbar { width: 6px; }
+        .chat-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
         [x-cloak] { display: none !important; }
     </style>
 </head>
-<body class="bg-slate-100 h-screen flex flex-col justify-between" x-data="chatApp()">
+<body class="h-screen flex flex-col justify-center items-center p-0 md:p-4" x-data="betulChatbot()">
 
-    <!-- Header -->
-    <header class="bg-emerald-700 text-white shadow-md py-4 px-6 flex items-center justify-between">
-        <div class="flex items-center space-x-3">
-            <div class="bg-emerald-800 p-2 rounded-full">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+    <!-- App Container -->
+    <div class="w-full max-w-3xl h-full md:h-[90vh] bg-white md:rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-200">
+        
+        <!-- Header -->
+        <header class="bg-[#075e54] text-white px-5 py-4 flex items-center gap-4 shadow-md z-10">
+            <div class="bg-white/20 p-2 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
             </div>
             <div>
-                <h1 class="text-lg font-bold">Betul District Dossier Assistant</h1>
-                <p class="text-xs text-emerald-200">बैतूल जिले की संपूर्ण स्थानीय जानकारी</p>
+                <h1 class="text-lg font-semibold tracking-wide">Betul District Bot</h1>
+                <p class="text-xs text-green-100 flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span> Online
+                </p>
             </div>
-        </div>
-        <span class="text-xs bg-emerald-800 px-3 py-1 rounded-full text-emerald-100 border border-emerald-600">Local PDF Sync</span>
-    </header>
+        </header>
 
-    <!-- Chat Container -->
-    <main class="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 max-w-4xl w-full mx-auto" x-ref="chatContainer">
-        <!-- Welcome Message -->
-        <div class="flex items-start space-x-3">
-            <div class="bg-emerald-600 text-white rounded-full h-8 w-8 flex items-center justify-center font-bold text-sm shrink-0">B</div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 max-w-[80%] text-slate-800 text-sm leading-relaxed">
-                <p>राम-राम! 🙏 मैं बैतूल जिले का स्थानीय सहायक हूँ। आपके दोनों PDF नोट्स और दस्तावेज़ों का डेटा यहाँ जोड़ा गया है। आप मुझसे बैतूल की तहसीलों (जैसे मुक्तागिरी, भैंसदेही, बोरदेही), ताप्ती नदी, कृषि मंडियों के भाव, शिक्षा, या प्रशासनिक संरचना के बारे में पूछ सकते हैं[span_4](start_span)[span_4](end_span)[span_5](start_span)[span_5](end_span)!</p>
-            </div>
-        </div>
-
-        <!-- Message Loop -->
-        <template x-for="message in messages" :key="message.id">
-            <div :class="message.sender === 'user' ? 'flex justify-end items-start space-x-3 space-x-reverse' : 'flex items-start space-x-3'">
-                <div x-text="message.sender === 'user' ? 'U' : 'B'" 
-                     :class="message.sender === 'user' ? 'bg-slate-700 text-white' : 'bg-emerald-600 text-white'" 
-                     class="rounded-full h-8 w-8 flex items-center justify-center font-bold text-sm shrink-0"></div>
-                
-                <div :class="message.sender === 'user' ? 'bg-emerald-700 text-white rounded-2xl rounded-tr-none' : 'bg-white text-slate-800 rounded-2xl rounded-tl-none border border-slate-200'" 
-                     class="p-4 shadow-sm max-w-[80%] text-sm leading-relaxed">
-                    <p x-text="message.text"></p>
+        <!-- Chat Area -->
+        <main class="flex-1 overflow-y-auto p-5 space-y-4 chat-scroll bg-[#efeae2]" x-ref="chatBox">
+            
+            <!-- Default Welcome Message -->
+            <div class="flex items-end gap-2">
+                <div class="w-8 h-8 rounded-full bg-[#128c7e] flex justify-center items-center text-white font-bold text-sm shrink-0 shadow-sm">B</div>
+                <div class="bg-white text-slate-800 px-4 py-3 rounded-2xl rounded-bl-none shadow-sm text-[15px] leading-relaxed max-w-[85%]">
+                    Greetings! 🙏 मैं एक चैटबॉट हूँ जिसे Khushank ने बनाया है और मैं बैतूल जिले की जानकारी रखता हूँ। बताइये मैं आपकी क्या मदद कर सकता हूँ?
                 </div>
             </div>
-        </template>
 
-        <!-- Typing Indicator -->
-        <div x-show="isTyping" x-cloak class="flex items-start space-x-3">
-            <div class="bg-emerald-600 text-white rounded-full h-8 w-8 flex items-center justify-center font-bold text-sm shrink-0">B</div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 text-slate-500 text-sm flex items-center space-x-2">
-                <span class="animate-bounce">•</span>
-                <span class="animate-bounce [animation-delay:0.2s]">•</span>
-                <span class="animate-bounce [animation-delay:0.4s]">•</span>
+            <!-- Dynamic Messages -->
+            <template x-for="msg in messages" :key="msg.id">
+                <div :class="msg.sender === 'user' ? 'flex justify-end' : 'flex items-end gap-2'">
+                    
+                    <!-- Bot Avatar -->
+                    <div x-show="msg.sender === 'bot'" class="w-8 h-8 rounded-full bg-[#128c7e] flex justify-center items-center text-white font-bold text-sm shrink-0 shadow-sm">B</div>
+                    
+                    <!-- Message Bubble -->
+                    <div :class="msg.sender === 'user' ? 'bg-[#dcf8c6] text-slate-800 rounded-br-none' : 'bg-white text-slate-800 rounded-bl-none'" 
+                         class="px-4 py-3 rounded-2xl shadow-sm text-[15px] leading-relaxed max-w-[85%] break-words">
+                        <span x-html="msg.text"></span>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Typing Indicator -->
+            <div x-show="isTyping" x-cloak class="flex items-end gap-2">
+                <div class="w-8 h-8 rounded-full bg-[#128c7e] flex justify-center items-center text-white font-bold text-sm shrink-0 shadow-sm">B</div>
+                <div class="bg-white px-4 py-4 rounded-2xl rounded-bl-none shadow-sm flex items-center gap-1">
+                    <div class="w-2 h-2 bg-slate-400 rounded-full animate-bounce"></div>
+                    <div class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                    <div class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                </div>
             </div>
-        </div>
-    </main>
+        </main>
 
-    <!-- Footer Input -->
-    <footer class="bg-white border-t border-slate-200 p-4 shadow-lg">
-        <form @submit.prevent="sendMessage" class="max-w-4xl mx-auto flex items-center gap-3">
-            <input type="text" 
-                   x-model="userInput" 
-                   placeholder="बैतूल के बारे में पूछें (जैसे: बोरदेही, मुक्तागिरी, मंडी भाव)..." 
-                   class="flex-1 bg-slate-100 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500 focus:bg-white transition-all text-slate-800">
-            <button type="submit" 
-                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-medium text-sm transition-colors flex items-center justify-center shrink-0">
-                <span>भेजें</span>
-            </button>
-        </form>
-    </footer>
+        <!-- Input Area -->
+        <footer class="bg-white p-3 border-t border-slate-200">
+            <form @submit.prevent="sendMessage" class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-full border border-slate-300 focus-within:border-[#128c7e] focus-within:ring-1 focus-within:ring-[#128c7e] transition-all">
+                <input type="text" 
+                       x-model="userInput" 
+                       placeholder="मैसेज टाइप करें (जैसे: इतिहास, नदियां, बोरदेही, कृषि)..." 
+                       class="flex-1 bg-transparent border-none px-4 py-2 text-[15px] focus:outline-none text-slate-800"
+                       autocomplete="off">
+                <button type="submit" 
+                        :disabled="!userInput.trim()"
+                        class="bg-[#128c7e] text-white p-2.5 rounded-full hover:bg-[#075e54] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </form>
+        </footer>
+    </div>
 
-    <!-- JavaScript Logic & PDF Knowledge Integration -->
+    <!-- Logic -->
     <script>
-        function chatApp() {
+        function betulChatbot() {
             return {
                 userInput: '',
                 isTyping: false,
                 messages: [],
                 
-                // PDF aur Local Dossier ka Data yahan embedded hai
+                // Enhanced Knowledge Base strictly from provided PDFs
                 knowledgeBase: [
                     { 
-                        keywords: ['muktagiri', 'मुक्तागिरी', 'temple', 'mandir'], 
-                        answer: 'मुक्तागिरी बैतूल जिले के भैंसदेही तहसील में स्थित एक प्रसिद्ध जैन तीर्थक्षेत्र है, जहाँ पहाड़ियों के बीच लगभग 52 जैन मंदिर बने हुए हैं।' 
+                        keywords: ['geography', 'nadi', 'नदी', 'river', 'tapti', 'ताप्ती', 'tawa', 'तवा', 'map'], 
+                        answer: 'बैतूल जिला सतपुड़ा पठार पर स्थित है और ताप्ती नदी के उद्गम (मुलताई) के लिए प्रसिद्ध है[span_0](start_span)[span_0](end_span)[span_1](start_span)[span_1](end_span)। जिले की अन्य प्रमुख नदियों में तवा, माचना, वर्धा, बेल, मोरंड, पूर्णा और गंजाल शामिल हैं[span_2](start_span)[span_2](end_span)[span_3](start_span)[span_3](end_span)। जिले का भूभाग पूर्व में ऊँचा और पश्चिम की ओर ढलान वाला है[span_4](start_span)[span_4](end_span)[span_5](start_span)[span_5](end_span)। ' 
                     },
                     { 
-                        keywords: ['taapti', 'tapti', 'नदी', 'river', 'मुलताई'], 
-                        answer: 'ताप्ती नदी का उद्गम स्थल बैतूल जिले का मुलताई (मूलाप्तती) है[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span)। धार्मिक परंपराओं में इसे सूर्य की पुत्री माना जाता है[span_8](start_span)[span_8](end_span)[span_9](start_span)[span_9](end_span)।' 
+                        keywords: ['population', 'census', 'जनसंख्या', 'tribal', 'आदिवासी', 'gond', 'korku'], 
+                        answer: '2011 की जनगणना के अनुसार बैतूल की जनसंख्या 15,75,247 है, जिसमें पुरुष 7,99,721 और महिलाएँ 7,75,526 हैं[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span)। यहाँ का लिंग अनुपात 970 है और साक्षरता दर 68.9% है[span_8](start_span)[span_8](end_span)[span_9](start_span)[span_9](end_span)। जिले में लगभग 42.34% अनुसूचित जनजाति की आबादी है, जिसमें मुख्य रूप से गोंड और कोरकू समुदाय शामिल हैं[span_10](start_span)[span_10](end_span)[span_11](start_span)[span_11](end_span)।' 
                     },
                     { 
-                        keywords: ['bordehi', 'बोरदेही', 'amla'], 
-                        answer: 'बोरदेही (अमला तहसील, ग्राम कोड 486439) बैतूल का एक महत्वपूर्ण क्षेत्र है[span_10](start_span)[span_10](end_span)[span_11](start_span)[span_11](end_span)। 2011 की जनगणना के अनुसार यहाँ की साक्षरता दर 84.91% है[span_12](start_span)[span_12](end_span)[span_13](start_span)[span_13](end_span), जो जिले के औसत से काफी अधिक है[span_14](start_span)[span_14](end_span)[span_15](start_span)[span_15](end_span)। यहाँ प्राथमिक, माध्यमिक और उच्चतर माध्यमिक स्कूल उपलब्ध हैं[span_16](start_span)[span_16](end_span)[span_17](start_span)[span_17](end_span), और पास ही बरछी रोड व बोरधाई रेलवे स्टेशन कनेक्टिविटी प्रदान करते हैं[span_18](start_span)[span_18](end_span)[span_19](start_span)[span_19](end_span)।' 
+                        keywords: ['admin', 'तहसील', 'tehsil', 'block', 'कलेक्टर', 'collector', 'mla', 'mp', 'politics'], 
+                        answer: 'जिले में 10 विकासखंड (बैतूल, मुलताई, भैंसदेही, शाहपुर, अमला, प्रभात पट्टन, घोड़ाडोंगरी, चिचोली, भीमपुर और आथनेर) और 11 तहसीलें हैं[span_12](start_span)[span_12](end_span)[span_13](start_span)[span_13](end_span)। प्रशासन में वर्तमान कलेक्टर डॉ. सौरभ संजय सोनवणे हैं[span_14](start_span)[span_14](end_span)[span_15](start_span)[span_15](end_span)। राजनैतिक रूप से जिले में 5 विधानसभा सीटें (मुलताई, अमला, बैतूल, घोड़ाडोंगरी, भैंसदेही) हैं और वर्तमान लोकसभा सांसद दुर्गा दास उइके हैं[span_16](start_span)[span_16](end_span)[span_17](start_span)[span_17](end_span)।' 
                     },
                     { 
-                        keywords: ['mandi', 'bhav', 'rates', 'soybean', 'wheat', 'गेहूं', 'सोयाबीन', 'मंडी'], 
-                        answer: 'बैतूल APMC के हालिया रिपोर्टेड मंडियों के भाव: सरसों ₹7,001/qtl, उड़द ₹7,000/qtl, सोयाबीन ₹5,782/qtl, गेहूं ₹2,610/qtl और मक्का ₹2,411/qtl के आसपास दर्ज किए गए हैं (विविधता और तारीख के अनुसार इसमें अंतर हो सकता है)[span_20](start_span)[span_20](end_span)[span_21](start_span)[span_21](end_span).' 
+                        keywords: ['agriculture', 'kheti', 'कृषि', 'फसल', 'mandi', 'भाव', 'soybean', 'wheat', 'गेहूं'], 
+                        answer: 'बैतूल में मुख्य रूप से सोयाबीन, गेहूं, मक्का, दालें और सरसों उगाई जाती हैं[span_18](start_span)[span_18](end_span)[span_19](start_span)[span_19](end_span)। 28 अगस्त 2026 के आसपास बैतूल APMC के अनुमानित मोडल भाव इस प्रकार दर्ज किए गए: सरसों ₹7,001/qtl, उड़द ₹7,000/qtl, सोयाबीन ₹5,782/qtl और गेहूं ₹2,610/qtl[span_20](start_span)[span_20](end_span)[span_21](start_span)[span_21](end_span)।' 
                     },
                     { 
-                        keywords: ['tehsil', 'blocks', 'तहसील', 'blocks'], 
-                        answer: 'बैतूल जिले में 11 तहसीलें (बैतूल, बैतूल नगर, मुलताई, अमला, भैंसदेही, आथनेर, शाहपुर, घोड़ाडोंगरी, चिचोली, भीमपुर, प्रभातपट्टन) और 10 विकासखंड हैं[span_22](start_span)[span_22](end_span)[span_23](start_span)[span_23](end_span)।' 
+                        keywords: ['history', 'इतिहास', 'kherla', 'खेरला'], 
+                        answer: 'बैतूल का इतिहास सतपुड़ा, आदिवासी संस्कृति और ताप्ती नदी से गहराई से जुड़ा है[span_22](start_span)[span_22](end_span)[span_23](start_span)[span_23](end_span)। यहाँ के ऐतिहासिक राजवंशों में वाकाटक, राष्ट्रकूट, खेरला, मालवा सल्तनत, मुग़ल, गोंड, भोंसले और ब्रिटिश शामिल हैं[span_24](start_span)[span_24](end_span)[span_25](start_span)[span_25](end_span)। मध्यकालीन इतिहास में "खेरला" गोंड राजवंश का एक बहुत महत्वपूर्ण राजनीतिक केंद्र था[span_26](start_span)[span_26](end_span)[span_27](start_span)[span_27](end_span)।' 
                     },
                     { 
-                        keywords: ['population', 'census', 'जनसंख्या', 'census'], 
-                        answer: '2011 की जनगणना के अनुसार बैतूल की कुल जनसंख्या 15,75,247 थी, जिसमें लिंग अनुपात 970 महिलाएँ प्रति 1000 पुरुष था[span_24](start_span)[span_24](end_span)[span_25](start_span)[span_25](end_span)। जिले में लगभग 42.34% अनुसूचित जनजाति (मुख्यतः गोंड और कोरकू) की आबादी है[span_26](start_span)[span_26](end_span)[span_27](start_span)[span_27](end_span)।' 
+                        keywords: ['bordehi', 'बोरदेही'], 
+                        answer: 'बोरदेही (अमला तहसील) का 2011 सेंसस ग्राम कोड 486439 है[span_28](start_span)[span_28](end_span)[span_29](start_span)[span_29](end_span)। यहाँ की साक्षरता दर 84.91% है, जो जिले के औसत 68.9% से काफी बेहतर है[span_30](start_span)[span_30](end_span)[span_31](start_span)[span_31](end_span)। यहाँ प्राथमिक से उच्चतर माध्यमिक स्कूल और PHC (प्राथमिक स्वास्थ्य केंद्र) उपलब्ध हैं, तथा बरछी रोड एवं बोरधाई रेलवे स्टेशन कनेक्टिविटी प्रदान करते हैं[span_32](start_span)[span_32](end_span)[span_33](start_span)[span_33](end_span)।' 
+                    },
+                    { 
+                        keywords: ['corruption', 'scam', 'ghotala', 'घोटाला', 'crime', 'fraud'], 
+                        answer: 'सरकारी जांच रिपोर्टों के अनुसार, 2025 में स्वच्छ भारत मिशन (ग्रामीण) के तहत भीमपुर और चिचोली जनपद पंचायतों में लगभग ₹13.21 करोड़ की वित्तीय अनियमितता की जांच दर्ज की गई थी[span_34](start_span)[span_34](end_span)[span_35](start_span)[span_35](end_span)। इसके अलावा 2026 में ट्राइबल हॉस्टल के बिजली बिलों में ~₹40 लाख की गड़बड़ी और एक ₹9.84 करोड़ का साइबर-फ्रॉड केस भी पुलिस द्वारा इन्वेस्टिगेट किया गया है[span_36](start_span)[span_36](end_span)[span_37](start_span)[span_37](end_span)।' 
                     }
                 ],
 
                 sendMessage() {
-                    if (!this.userInput.trim()) return;
+                    const text = this.userInput.trim();
+                    if (!text) return;
 
-                    const text = this.userInput;
+                    // Add user message
                     this.messages.push({ id: Date.now(), sender: 'user', text: text });
                     this.userInput = '';
                     this.scrollToBottom();
 
+                    // Trigger bot typing
                     this.isTyping = true;
 
                     setTimeout(() => {
@@ -133,25 +149,29 @@
                         let reply = this.findAnswer(text);
                         this.messages.push({ id: Date.now() + 1, sender: 'bot', text: reply });
                         this.scrollToBottom();
-                    }, 600);
+                    }, 800);
                 },
 
                 findAnswer(query) {
                     const lowerQuery = query.toLowerCase();
                     
                     for (let item of this.knowledgeBase) {
+                        // Check if any keyword matches the user query
                         if (item.keywords.some(keyword => lowerQuery.includes(keyword))) {
                             return item.answer;
                         }
                     }
 
-                    return "यह विशिष्ट जानकारी आपके मुख्य PDF नोट्स में सीधे नहीं मिली, लेकिन बैतूल जिले के तहत आप तहसीलों (भैंसदेही, मुलताई, बोरदेही), कृषि मंडियों के भाव, शिक्षा या भूगोल से जुड़े सवाल पूछ सकते हैं[span_28](start_span)[span_28](end_span)[span_29](start_span)[span_29](end_span)!";
+                    // Smooth fallback response
+                    return "माफ़ कीजिये, मेरे पास अभी इस विशिष्ट विषय की सटीक जानकारी नहीं है। लेकिन आप मुझसे बैतूल के इतिहास, नदियों (ताप्ती, तवा), तहसीलों (मुलताई, अमला, बोरदेही), कृषि मंडियों, या प्रशासनिक जानकारियों के बारे में पूछ सकते हैं।";
                 },
 
                 scrollToBottom() {
                     this.$nextTick(() => {
-                        const container = this.$refs.chatContainer;
-                        container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+                        const container = this.$refs.chatBox;
+                        if (container) {
+                            container.scrollTop = container.scrollHeight;
+                        }
                     });
                 }
             }
