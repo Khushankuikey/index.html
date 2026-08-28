@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Betul District Assistant - बैतूल ज्ञान चैटबॉट</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js CDN for Smooth UI State -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-slate-100 h-screen flex flex-col justify-between" x-data="chatApp()">
+
+    <!-- Header -->
+    <header class="bg-emerald-700 text-white shadow-md py-4 px-6 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="bg-emerald-800 p-2 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold">Betul District Dossier Assistant</h1>
+                <p class="text-xs text-emerald-200">बैतूल जिले की संपूर्ण स्थानीय जानकारी</p>
+            </div>
+        </div>
+        <span class="text-xs bg-emerald-800 px-3 py-1 rounded-full text-emerald-100 border border-emerald-600">Local PDF Sync</span>
+    </header>
+
+    <!-- Chat Container -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 max-w-4xl w-full mx-auto" x-ref="chatContainer">
+        <!-- Welcome Message -->
+        <div class="flex items-start space-x-3">
+            <div class="bg-emerald-600 text-white rounded-full h-8 w-8 flex items-center justify-center font-bold text-sm shrink-0">B</div>
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 max-w-[80%] text-slate-800 text-sm leading-relaxed">
+                <p>राम-राम! 🙏 मैं बैतूल जिले का स्थानीय सहायक हूँ। आपके दोनों PDF नोट्स और दस्तावेज़ों का डेटा यहाँ जोड़ा गया है। आप मुझसे बैतूल की तहसीलों (जैसे मुक्तागिरी, भैंसदेही, बोरदेही), ताप्ती नदी, कृषि मंडियों के भाव, शिक्षा, या प्रशासनिक संरचना के बारे में पूछ सकते हैं[span_4](start_span)[span_4](end_span)[span_5](start_span)[span_5](end_span)!</p>
+            </div>
+        </div>
+
+        <!-- Message Loop -->
+        <template x-for="message in messages" :key="message.id">
+            <div :class="message.sender === 'user' ? 'flex justify-end items-start space-x-3 space-x-reverse' : 'flex items-start space-x-3'">
+                <div x-text="message.sender === 'user' ? 'U' : 'B'" 
+                     :class="message.sender === 'user' ? 'bg-slate-700 text-white' : 'bg-emerald-600 text-white'" 
+                     class="rounded-full h-8 w-8 flex items-center justify-center font-bold text-sm shrink-0"></div>
+                
+                <div :class="message.sender === 'user' ? 'bg-emerald-700 text-white rounded-2xl rounded-tr-none' : 'bg-white text-slate-800 rounded-2xl rounded-tl-none border border-slate-200'" 
+                     class="p-4 shadow-sm max-w-[80%] text-sm leading-relaxed">
+                    <p x-text="message.text"></p>
+                </div>
+            </div>
+        </template>
+
+        <!-- Typing Indicator -->
+        <div x-show="isTyping" x-cloak class="flex items-start space-x-3">
+            <div class="bg-emerald-600 text-white rounded-full h-8 w-8 flex items-center justify-center font-bold text-sm shrink-0">B</div>
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 text-slate-500 text-sm flex items-center space-x-2">
+                <span class="animate-bounce">•</span>
+                <span class="animate-bounce [animation-delay:0.2s]">•</span>
+                <span class="animate-bounce [animation-delay:0.4s]">•</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Input -->
+    <footer class="bg-white border-t border-slate-200 p-4 shadow-lg">
+        <form @submit.prevent="sendMessage" class="max-w-4xl mx-auto flex items-center gap-3">
+            <input type="text" 
+                   x-model="userInput" 
+                   placeholder="बैतूल के बारे में पूछें (जैसे: बोरदेही, मुक्तागिरी, मंडी भाव)..." 
+                   class="flex-1 bg-slate-100 border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald-500 focus:bg-white transition-all text-slate-800">
+            <button type="submit" 
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-medium text-sm transition-colors flex items-center justify-center shrink-0">
+                <span>भेजें</span>
+            </button>
+        </form>
+    </footer>
+
+    <!-- JavaScript Logic & PDF Knowledge Integration -->
+    <script>
+        function chatApp() {
+            return {
+                userInput: '',
+                isTyping: false,
+                messages: [],
+                
+                // PDF aur Local Dossier ka Data yahan embedded hai
+                knowledgeBase: [
+                    { 
+                        keywords: ['muktagiri', 'मुक्तागिरी', 'temple', 'mandir'], 
+                        answer: 'मुक्तागिरी बैतूल जिले के भैंसदेही तहसील में स्थित एक प्रसिद्ध जैन तीर्थक्षेत्र है, जहाँ पहाड़ियों के बीच लगभग 52 जैन मंदिर बने हुए हैं।' 
+                    },
+                    { 
+                        keywords: ['taapti', 'tapti', 'नदी', 'river', 'मुलताई'], 
+                        answer: 'ताप्ती नदी का उद्गम स्थल बैतूल जिले का मुलताई (मूलाप्तती) है[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span)। धार्मिक परंपराओं में इसे सूर्य की पुत्री माना जाता है[span_8](start_span)[span_8](end_span)[span_9](start_span)[span_9](end_span)।' 
+                    },
+                    { 
+                        keywords: ['bordehi', 'बोरदेही', 'amla'], 
+                        answer: 'बोरदेही (अमला तहसील, ग्राम कोड 486439) बैतूल का एक महत्वपूर्ण क्षेत्र है[span_10](start_span)[span_10](end_span)[span_11](start_span)[span_11](end_span)। 2011 की जनगणना के अनुसार यहाँ की साक्षरता दर 84.91% है[span_12](start_span)[span_12](end_span)[span_13](start_span)[span_13](end_span), जो जिले के औसत से काफी अधिक है[span_14](start_span)[span_14](end_span)[span_15](start_span)[span_15](end_span)। यहाँ प्राथमिक, माध्यमिक और उच्चतर माध्यमिक स्कूल उपलब्ध हैं[span_16](start_span)[span_16](end_span)[span_17](start_span)[span_17](end_span), और पास ही बरछी रोड व बोरधाई रेलवे स्टेशन कनेक्टिविटी प्रदान करते हैं[span_18](start_span)[span_18](end_span)[span_19](start_span)[span_19](end_span)।' 
+                    },
+                    { 
+                        keywords: ['mandi', 'bhav', 'rates', 'soybean', 'wheat', 'गेहूं', 'सोयाबीन', 'मंडी'], 
+                        answer: 'बैतूल APMC के हालिया रिपोर्टेड मंडियों के भाव: सरसों ₹7,001/qtl, उड़द ₹7,000/qtl, सोयाबीन ₹5,782/qtl, गेहूं ₹2,610/qtl और मक्का ₹2,411/qtl के आसपास दर्ज किए गए हैं (विविधता और तारीख के अनुसार इसमें अंतर हो सकता है)[span_20](start_span)[span_20](end_span)[span_21](start_span)[span_21](end_span).' 
+                    },
+                    { 
+                        keywords: ['tehsil', 'blocks', 'तहसील', 'blocks'], 
+                        answer: 'बैतूल जिले में 11 तहसीलें (बैतूल, बैतूल नगर, मुलताई, अमला, भैंसदेही, आथनेर, शाहपुर, घोड़ाडोंगरी, चिचोली, भीमपुर, प्रभातपट्टन) और 10 विकासखंड हैं[span_22](start_span)[span_22](end_span)[span_23](start_span)[span_23](end_span)।' 
+                    },
+                    { 
+                        keywords: ['population', 'census', 'जनसंख्या', 'census'], 
+                        answer: '2011 की जनगणना के अनुसार बैतूल की कुल जनसंख्या 15,75,247 थी, जिसमें लिंग अनुपात 970 महिलाएँ प्रति 1000 पुरुष था[span_24](start_span)[span_24](end_span)[span_25](start_span)[span_25](end_span)। जिले में लगभग 42.34% अनुसूचित जनजाति (मुख्यतः गोंड और कोरकू) की आबादी है[span_26](start_span)[span_26](end_span)[span_27](start_span)[span_27](end_span)।' 
+                    }
+                ],
+
+                sendMessage() {
+                    if (!this.userInput.trim()) return;
+
+                    const text = this.userInput;
+                    this.messages.push({ id: Date.now(), sender: 'user', text: text });
+                    this.userInput = '';
+                    this.scrollToBottom();
+
+                    this.isTyping = true;
+
+                    setTimeout(() => {
+                        this.isTyping = false;
+                        let reply = this.findAnswer(text);
+                        this.messages.push({ id: Date.now() + 1, sender: 'bot', text: reply });
+                        this.scrollToBottom();
+                    }, 600);
+                },
+
+                findAnswer(query) {
+                    const lowerQuery = query.toLowerCase();
+                    
+                    for (let item of this.knowledgeBase) {
+                        if (item.keywords.some(keyword => lowerQuery.includes(keyword))) {
+                            return item.answer;
+                        }
+                    }
+
+                    return "यह विशिष्ट जानकारी आपके मुख्य PDF नोट्स में सीधे नहीं मिली, लेकिन बैतूल जिले के तहत आप तहसीलों (भैंसदेही, मुलताई, बोरदेही), कृषि मंडियों के भाव, शिक्षा या भूगोल से जुड़े सवाल पूछ सकते हैं[span_28](start_span)[span_28](end_span)[span_29](start_span)[span_29](end_span)!";
+                },
+
+                scrollToBottom() {
+                    this.$nextTick(() => {
+                        const container = this.$refs.chatContainer;
+                        container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+                    });
+                }
+            }
+        }
+    </script>
+</body>
+</html>
