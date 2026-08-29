@@ -2,242 +2,1304 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Betul AI — Smart Live Assistant</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Betul AI — Local Assistant</title>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-:root {
-  --bg-main: #050b14;
-  --bg-gradient-1: #0a192f;
-  --bg-gradient-2: #020c1b;
-  --card-border: rgba(79, 140, 255, 0.2);
-  --text-main: #e6f1ff;
-  --text-muted: #8892b0;
-  --accent-primary: #4f8cff;
-  --accent-hover: #2563eb;
-  --bot-msg-bg: rgba(30, 58, 95, 0.7);
-  --user-msg-bg: linear-gradient(135deg, #4f8cff, #2563eb);
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-
-body {
-  background: radial-gradient(circle at top left, var(--bg-gradient-1), var(--bg-main), var(--bg-gradient-2));
-  color: var(--text-main);
-  height: 100vh;
-  display: flex;
-  justify-content: center;
-  overflow: hidden;
+:root{
+  --bg:#050b14;
+  --panel:#0b1627;
+  --panel2:#102039;
+  --border:#1d3553;
+  --text:#eef6ff;
+  --muted:#91a4bd;
+  --blue:#4f8cff;
+  --blue2:#2563eb;
+  --green:#55e58b;
 }
 
-.app-container {
-  width: 100%;
-  max-width: 900px;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  position: relative;
+body{
+  font-family:Inter,system-ui,"Noto Sans Devanagari",sans-serif;
+  background:
+    radial-gradient(circle at 10% 0%,#12325a 0,transparent 35%),
+    radial-gradient(circle at 90% 100%,#0b2140 0,transparent 30%),
+    var(--bg);
+  color:var(--text);
+  height:100vh;
+  overflow:hidden;
+}
+
+.app{
+  width:100%;
+  max-width:1000px;
+  height:100vh;
+  margin:auto;
+  display:flex;
+  flex-direction:column;
 }
 
 /* HEADER */
-header {
-  height: 75px;
-  padding: 0 24px;
-  background: rgba(5, 11, 20, 0.85);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--card-border);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  z-index: 10;
+
+header{
+  height:70px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 20px;
+  background:rgba(5,11,20,.88);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(18px);
+  z-index:5;
 }
 
-.brand { display: flex; align-items: center; gap: 15px; }
-.logo {
-  width: 45px; height: 45px; border-radius: 14px;
-  display: grid; place-items: center; font-size: 22px;
-  background: var(--user-msg-bg);
-  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
-}
-.brand-text h1 { font-size: 19px; font-weight: 700; }
-.brand-text p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-
-/* MAIN CHAT AREA */
-main {
-  flex: 1; overflow-y: auto; padding: 30px 20px 120px; scroll-behavior: smooth;
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
 }
 
-.welcome-screen { text-align: center; margin-bottom: 40px; }
-.tag { display: inline-block; color: var(--accent-primary); font-size: 11px; font-weight: 700; letter-spacing: 2px; padding: 5px 12px; border: 1px solid var(--accent-primary); border-radius: 20px; margin-bottom: 15px; }
-.welcome-screen h2 { font-size: 38px; line-height: 1.2; margin-bottom: 15px; font-weight: 800; }
-.welcome-screen p { color: var(--text-muted); font-size: 15px; max-width: 500px; margin: 0 auto 24px; line-height: 1.6; }
+.logo{
+  width:43px;
+  height:43px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--blue),var(--blue2));
+  font-size:21px;
+  box-shadow:0 5px 25px #2563eb55;
+}
 
-/* CHAT BUBBLES */
-.chat-container { display: flex; flex-direction: column; gap: 20px; }
-.msg-wrapper { display: flex; width: 100%; animation: fadeIn 0.4s ease forwards; }
-.msg-wrapper.user { justify-content: flex-end; }
-.msg-wrapper.bot { justify-content: flex-start; }
+.brand h1{
+  font-size:18px;
+  font-weight:800;
+}
 
-.bubble { max-width: 85%; padding: 15px 20px; font-size: 15.5px; line-height: 1.6; }
-.user .bubble { background: var(--user-msg-bg); color: #fff; border-radius: 20px 20px 4px 20px; }
-.bot .bubble { background: var(--bot-msg-bg); border: 1px solid var(--card-border); border-radius: 20px 20px 20px 4px; }
-.bot .bubble strong { color: #8bb4ff; }
+.brand p{
+  color:var(--muted);
+  font-size:11px;
+  margin-top:3px;
+}
 
-/* TYPING INDICATOR */
-.typing { display: flex; gap: 6px; padding: 15px 20px; background: var(--bot-msg-bg); border: 1px solid var(--card-border); border-radius: 20px 20px 20px 4px; }
-.dot { width: 8px; height: 8px; background: var(--text-muted); border-radius: 50%; animation: blink 1.4s infinite both; }
-.dot:nth-child(1) { animation-delay: 0.2s; }
-.dot:nth-child(2) { animation-delay: 0.4s; }
-.dot:nth-child(3) { animation-delay: 0.6s; }
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.online{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--green);
+  font-size:11px;
+}
+
+.online-dot{
+  width:7px;
+  height:7px;
+  background:var(--green);
+  border-radius:50%;
+  box-shadow:0 0 10px var(--green);
+}
+
+.clear-btn{
+  border:1px solid var(--border);
+  background:#0c1a2d;
+  color:#b9c9dd;
+  padding:8px 11px;
+  border-radius:9px;
+  cursor:pointer;
+}
+
+.clear-btn:hover{
+  border-color:var(--blue);
+  color:white;
+}
+
+/* MAIN */
+
+main{
+  flex:1;
+  overflow-y:auto;
+  padding:35px 18px 150px;
+  scroll-behavior:smooth;
+}
+
+main::-webkit-scrollbar{
+  width:6px;
+}
+
+main::-webkit-scrollbar-thumb{
+  background:#203956;
+  border-radius:20px;
+}
+
+/* WELCOME */
+
+.welcome{
+  max-width:850px;
+  margin:25px auto 45px;
+  text-align:center;
+}
+
+.tag{
+  display:inline-block;
+  color:#72a5ff;
+  border:1px solid #315d9d;
+  background:#102846;
+  padding:7px 13px;
+  border-radius:30px;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+
+.welcome h2{
+  font-size:clamp(34px,6vw,60px);
+  line-height:1.05;
+  margin:18px 0 15px;
+  letter-spacing:-2px;
+}
+
+.welcome h2 span{
+  color:#6ea0ff;
+}
+
+.welcome p{
+  color:var(--muted);
+  max-width:650px;
+  margin:auto;
+  line-height:1.7;
+  font-size:14px;
+}
+
+/* QUICK */
+
+.quick{
+  margin:27px auto 0;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:9px;
+  max-width:760px;
+}
+
+.quick button{
+  background:#0d2037;
+  border:1px solid var(--border);
+  color:#dceaff;
+  border-radius:12px;
+  padding:10px 14px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.quick button:hover{
+  background:#16365a;
+  border-color:#4f8cff;
+  transform:translateY(-2px);
+}
+
+/* CHAT */
+
+.chat{
+  max-width:850px;
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+
+.msg{
+  width:100%;
+  display:flex;
+  animation:messageIn .3s ease;
+}
+
+.msg.user{
+  justify-content:flex-end;
+}
+
+.msg.bot{
+  justify-content:flex-start;
+}
+
+.bubble{
+  max-width:82%;
+  padding:14px 17px;
+  border-radius:18px;
+  line-height:1.65;
+  font-size:14.5px;
+  word-wrap:break-word;
+}
+
+.bot .bubble{
+  background:rgba(16,36,61,.8);
+  border:1px solid var(--border);
+  border-radius:18px 18px 18px 5px;
+}
+
+.user .bubble{
+  background:linear-gradient(135deg,var(--blue),var(--blue2));
+  border-radius:18px 18px 5px 18px;
+  box-shadow:0 5px 20px #2563eb30;
+}
+
+.actions{
+  display:flex;
+  gap:7px;
+  margin-top:8px;
+}
+
+.action{
+  background:transparent;
+  border:1px solid #29435f;
+  color:#8196af;
+  border-radius:7px;
+  padding:4px 8px;
+  font-size:10px;
+  cursor:pointer;
+}
+
+.action:hover{
+  color:white;
+  border-color:#4f8cff;
+}
+
+/* TYPING */
+
+.typing{
+  display:flex;
+  gap:5px;
+  align-items:center;
+  padding:16px 18px;
+  background:#10243d;
+  border:1px solid var(--border);
+  border-radius:18px 18px 18px 5px;
+}
+
+.typing i{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#91a4bd;
+  animation:bounce 1.2s infinite;
+}
+
+.typing i:nth-child(2){
+  animation-delay:.15s;
+}
+
+.typing i:nth-child(3){
+  animation-delay:.3s;
+}
 
 /* COMPOSER */
-.composer-area { position: absolute; bottom: 0; left: 0; right: 0; padding: 20px; background: linear-gradient(to top, rgba(5, 11, 20, 1) 75%, transparent); }
-.input-box { display: flex; gap: 10px; max-width: 860px; margin: auto; background: rgba(16, 36, 61, 0.9); border: 1px solid var(--card-border); padding: 8px; border-radius: 24px; }
-.input-box input { flex: 1; background: transparent; border: none; outline: none; color: white; font-size: 16px; padding: 10px 15px; }
-.send-btn { background: var(--accent-primary); border: none; width: 45px; height: 45px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: white; transition: 0.2s; }
-.send-btn:hover { background: var(--accent-hover); }
-.send-btn svg { width: 20px; height: 20px; transform: translateX(2px); }
 
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes blink { 0%, 80%, 100% { opacity: 0.4; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+.composer{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  padding:16px;
+  background:linear-gradient(
+    to top,
+    rgba(5,11,20,1) 65%,
+    rgba(5,11,20,.75),
+    transparent
+  );
+  z-index:10;
+}
 
-@media (max-width: 600px) {
-  header { height: 65px; }
-  .welcome-screen h2 { font-size: 28px; }
-  .composer-area { padding: 15px; }
+.composer-inner{
+  max-width:850px;
+  margin:auto;
+}
+
+.input-box{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(13,30,51,.95);
+  border:1px solid #29435f;
+  border-radius:19px;
+  padding:7px;
+  box-shadow:0 10px 40px #0008;
+  transition:.2s;
+}
+
+.input-box:focus-within{
+  border-color:#4f8cff;
+  box-shadow:0 0 0 3px #4f8cff15,0 10px 40px #0008;
+}
+
+.input-box input{
+  flex:1;
+  min-width:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:white;
+  font-size:15px;
+  padding:12px 13px;
+  font-family:inherit;
+}
+
+.input-box input::placeholder{
+  color:#667e9b;
+}
+
+.send{
+  width:44px;
+  height:44px;
+  flex-shrink:0;
+  border:0;
+  border-radius:14px;
+  background:var(--blue);
+  color:white;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  transition:.2s;
+}
+
+.send:hover{
+  background:var(--blue2);
+  transform:scale(1.04);
+}
+
+.send svg{
+  width:19px;
+}
+
+.hint{
+  text-align:center;
+  color:#566d88;
+  font-size:9px;
+  margin-top:7px;
+}
+
+/* ANIMATIONS */
+
+@keyframes messageIn{
+  from{
+    opacity:0;
+    transform:translateY(8px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+@keyframes bounce{
+  0%,80%,100%{
+    opacity:.35;
+    transform:translateY(0);
+  }
+  40%{
+    opacity:1;
+    transform:translateY(-4px);
+  }
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+  header{
+    height:64px;
+    padding:0 13px;
+  }
+
+  .online{
+    display:none;
+  }
+
+  main{
+    padding:25px 12px 145px;
+  }
+
+  .welcome{
+    margin-top:15px;
+  }
+
+  .welcome h2{
+    font-size:38px;
+  }
+
+  .bubble{
+    max-width:92%;
+    font-size:14px;
+  }
+
+  .quick button{
+    font-size:12px;
+    padding:9px 11px;
+  }
+
+  .composer{
+    padding:10px;
+  }
+
+  .hint{
+    display:none;
+  }
 }
 </style>
 </head>
+
 <body>
 
-<div class="app-container">
-  <header>
-    <div class="brand">
-      <div class="logo">🧠</div>
-      <div class="brand-text">
-        <h1>Betul AI (Live)</h1>
-        <p>Smart Logical Assistant</p>
-      </div>
-    </div>
-  </header>
+<div class="app">
 
-  <main id="main">
-    <div class="welcome-screen" id="welcome">
-      <div class="tag">REAL-TIME AI ENGINE</div>
-      <h2>Pucho jo puchna hai.</h2>
-      <p>Ab ye offline nahi hai. B.Tech counseling, modern kheti (black turmeric, akarkara), Betul/Bordehi ki details, ya coding/maths ke complex sawal, sabka logical jawab milega.</p>
-    </div>
-    <div class="chat-container" id="chat"></div>
-  </main>
+<header>
 
-  <div class="composer-area">
-    <form class="input-box" onsubmit="handleSend(event)">
-      <input type="text" id="userInput" placeholder="Kuch bhi pucho... (Jaise: CS branch ke liye preparation kaise karu?)" autocomplete="off">
-      <button type="submit" class="send-btn">
-        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
-      </button>
-    </form>
+  <div class="brand">
+    <div class="logo">📍</div>
+
+    <div>
+      <h1>Betul AI</h1>
+      <p>Your Local Assistant</p>
+    </div>
   </div>
+
+  <div class="header-right">
+
+    <div class="online">
+      <span class="online-dot"></span>
+      Online
+    </div>
+
+    <button class="clear-btn" onclick="clearChat()">
+      Clear
+    </button>
+
+  </div>
+
+</header>
+
+
+<main id="main">
+
+  <section class="welcome" id="welcome">
+
+    <div class="tag">BETUL • MADHYA PRADESH</div>
+
+    <h2>
+      Hi 👋<br>
+      <span>Kaise help karun?</span>
+    </h2>
+
+    <p>
+      Normal tarike se baat karo. Betul ke baare mein pucho,
+      ya simple conversation karo. Hindi, Hinglish aur English
+      tino chalega.
+    </p>
+
+    <div class="quick">
+
+      <button onclick="quick('Betul ke baare mein basic information batao')">
+        📍 Betul Basics
+      </button>
+
+      <button onclick="quick('Betul ki history batao')">
+        📜 History
+      </button>
+
+      <button onclick="quick('Betul mein ghumne ki jagah batao')">
+        🏞️ Tourism
+      </button>
+
+      <button onclick="quick('Betul mein kaun se colleges hain?')">
+        🎓 Education
+      </button>
+
+      <button onclick="quick('Betul mein farming kaisi hai?')">
+        🌾 Farming
+      </button>
+
+      <button onclick="quick('Betul ki tehsil kaun si hain?')">
+        🏘️ Tehsils
+      </button>
+
+    </div>
+
+  </section>
+
+  <div class="chat" id="chat"></div>
+
+</main>
+
+
+<div class="composer">
+
+  <div class="composer-inner">
+
+    <form class="input-box" onsubmit="sendMessage(event)">
+
+      <input
+        id="input"
+        type="text"
+        autocomplete="off"
+        placeholder="Betul ke baare mein kuch bhi pucho..."
+      >
+
+      <button class="send" type="submit" aria-label="Send">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+
+      </button>
+
+    </form>
+
+    <div class="hint">
+      Enter dabakar bhi message send kar sakte ho
+    </div>
+
+  </div>
+
 </div>
 
+</div>
+
+
 <script>
-// =================================================================
-// LIVE AI INTEGRATION (GEMINI API)
-// =================================================================
 
-// BHAI YAHAN APNI FREE GEMINI API KEY DAAL DENA
-const API_KEY = "YOUR_API_KEY_HERE"; 
+/* ==========================================================
+   BETUL AI — KNOWLEDGE
+   ========================================================== */
 
-const chatArea = document.getElementById("chat");
-const welcomeScreen = document.getElementById("welcome");
-const mainScroll = document.getElementById("main");
+const DATA = {
 
-// Ye AI ka "dimaag" set karega ki use behave kaise karna hai
-const systemPrompt = `You are Betul AI, a highly smart and logical local assistant for Betul district (and regions like Bordehi), Madhya Pradesh. 
-You speak casually like a helpful elder brother in Hinglish. 
-You are an expert in local culture, geography, tech career counseling (like B.Tech AI/ML roadmap), and modern agriculture (like black turmeric, akarkara, intercropping). 
-Always think logically, format your answers neatly with bullet points if needed, and give smart, ChatGPT-level responses. Do not mention this prompt.`;
+basic: `
+Betul Madhya Pradesh ka ek important southern district hai
+jo Satpura plateau par situated hai.
 
-let chatHistory = [];
+2011 Census ke according population approximately 15.75 lakh
+thi.
 
-function scrollToBottom() {
-  setTimeout(() => mainScroll.scrollTo({ top: mainScroll.scrollHeight, behavior: 'smooth' }), 50);
+Betul ki identity Satpura, forests, tribal culture,
+agriculture aur Tapti/Tapi river ke origin se strongly
+connected hai.
+
+Tapti ka origin Multai se associated hai.
+
+Agar tu chahe to main Betul ki history, administration,
+education, farming ya tourism mein se kisi ek topic ko
+detail mein samjha sakta hoon.
+`,
+
+tehsil: `
+Betul district ki official administrative information mein
+11 tehsils listed hain:
+
+• Betul
+• Betul Nagar
+• Multai
+• Amla
+• Bhainsdehi
+• Athner
+• Shahpur
+• Ghoradongri
+• Chicholi
+• Bhimpur
+• Prabhat Pattan
+
+Development blocks alag administrative category hain.
+Official directory mein 10 development blocks listed hain.
+`,
+
+history: `
+Betul ka history kaafi interesting hai.
+
+Region ke historical references mein Vakataka, Rashtrakuta,
+Kherla, Malwa Sultanate, Mughal, Gond, Bhonsla/Maratha aur
+British periods milte hain.
+
+Gond history Betul ki identity ka important part hai.
+
+Kherla aur Khedla/Khedladurga jaise historical places
+region ke medieval aur Gond heritage se connected hain.
+
+Modern period mein forests, railways, agriculture aur
+administration ne Betul ke development ko shape kiya.
+`,
+
+geography: `
+Betul largely Satpura plateau par located hai.
+
+Important rivers/drainage systems mein:
+
+• Tapti/Tapi
+• Tawa
+• Machna
+• Wardha
+• Bel
+• Morand
+• Purna
+• Ganjal
+
+Tapti/Tapi ka origin Multai se associated hai.
+
+Betul ki geography ka farming, transport, education aur
+health access par bhi practical effect padta hai.
+`,
+
+culture: `
+Betul mein cultural diversity kaafi interesting hai.
+
+Gond aur Korku communities district ki important tribal
+identity ka part hain.
+
+Hindi ke saath Gondi, Korku aur Marathi linguistic/cultural
+influence bhi different areas mein milta hai.
+
+Isliye Betul ki culture ko ek single language ya community
+tak limit karna sahi nahi hoga.
+`,
+
+education: `
+Betul mein government aur private education ka ecosystem
+hai.
+
+Examples mein:
+
+• Prime Minister's College of Excellence / J.H. College
+• Government Girls College
+• Government Dr. Bhimrao Ambedkar College, Amla
+• Government College, Athner
+• Government Polytechnic College
+• Government ITIs
+
+Technical education ke liye Polytechnic aur ITI options
+important hain.
+
+B.Tech, engineering, computer science, AI/ML jaise courses
+ke liye students ko usually admission requirements,
+entrance exam aur specific college availability separately
+check karni hoti hai.
+
+Main bina current verification ke kisi course ko kisi
+particular college mein available claim nahi karunga.
+`,
+
+farming: `
+Betul agriculture-driven district hai.
+
+Important crops/commodities:
+
+• Soybean
+• Wheat
+• Maize
+• Chana
+• Tur/Arhar
+• Urad
+• Moong
+• Mustard
+• Paddy
+
+Mandi bhav daily change ho sakte hain.
+
+Farmer ke liye sirf highest rate dekhna enough nahi hota.
+Variety, quality, modal price, transport cost aur actual
+net realization bhi important hote hain.
+`,
+
+tourism: `
+Betul aur surrounding region mein several interesting places
+hain:
+
+• Multai / Tapti Udgam
+• Kukru
+• Khedladurga
+• Balajipuram
+• Salbardi
+• Barsali
+• Muktagiri
+
+Multai Tapti river ke origin ki wajah se religious aur
+geographical dono importance rakhta hai.
+
+Kukru Satpura landscape aur scenic environment ke liye
+known hai.
+`,
+
+police: `
+Betul police system multiple police stations aur
+subdivisions mein divided hai.
+
+Directory mein Betul, Ganj Betul, Betul Bazar, Multai,
+Amla, Bordehi, Sarni, Chopna, Ranipur, Shahpur, Chicholi,
+Bijadehi, Bhainsdehi, Athner, Mohda aur Jhallar jaise
+stations listed hain.
+
+SHO ek district-wide single person nahi hota. Har police
+station ka apna in-charge hota hai aur postings change
+ho sakti hain.
+
+Emergency ke liye India mein 112 use kiya ja sakta hai.
+`,
+
+contacts: `
+Official district directory mein important contacts listed
+hain.
+
+Collector & District Magistrate:
+07141-230034
+
+Superintendent of Police:
+07141-233212
+
+Zila Panchayat CEO:
+07141-230035
+
+CM Helpline:
+181
+
+Child Helpline:
+1098
+
+Women Helpline:
+1091
+
+Important numbers time ke saath change ho sakte hain,
+isliye critical situation mein official directory se
+verify karna best hai.
+`,
+
+government: `
+Betul mein public money ek single "district budget" ke
+through nahi aata.
+
+Different departments aur schemes ke through funds flow
+hote hain:
+
+• District Administration
+• Zila Panchayat
+• Municipal bodies
+• PWD
+• Rural Roads
+• Jal Jeevan Mission
+• PMAY
+• MGNREGA
+• Agriculture
+• Tribal Welfare
+• Education
+• Health
+• Forest
+• Water Resources
+
+Project analysis mein sanctioned amount, released amount,
+actual expenditure, tender aur project status alag-alag
+check karna chahiye.
+`,
+
+food: `
+Betul mein Madhya Pradesh aur Maharashtra dono ka food
+influence milta hai.
+
+Common favourites mein poha-jalebi, samosa, sev aur
+different local snacks milte hain.
+
+Local food ke exact "best place" recommendations current
+business information ke basis par check karna better hota
+hai.
+`
+
+};
+
+
+/* ==========================================================
+   NORMAL CONVERSATION
+   ========================================================== */
+
+function normalize(text){
+  return text
+    .toLowerCase()
+    .replace(/[?!.,]/g," ")
+    .replace(/\s+/g," ")
+    .trim();
 }
 
-function appendMessage(text, sender) {
-  if (welcomeScreen.style.display !== 'none') welcomeScreen.style.display = 'none';
-  const msgWrapper = document.createElement('div');
-  msgWrapper.className = `msg-wrapper ${sender}`;
-  const bubble = document.createElement('div');
-  bubble.className = 'bubble';
-  
-  // Basic markdown to HTML bolding conversion for nice reading
-  let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-  bubble.innerHTML = formattedText.replace(/\n/g, '<br>');
-  
-  msgWrapper.appendChild(bubble);
-  chatArea.appendChild(msgWrapper);
-  scrollToBottom();
-}
 
-function showTyping() {
-  const wrapper = document.createElement('div');
-  wrapper.className = `msg-wrapper bot typing-wrapper`;
-  wrapper.id = "typingIndicator";
-  wrapper.innerHTML = `<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
-  chatArea.appendChild(wrapper);
-  scrollToBottom();
-}
+function responseFor(message){
 
-function removeTyping() {
-  const indicator = document.getElementById("typingIndicator");
-  if (indicator) indicator.remove();
-}
+  const q=normalize(message);
 
-async function fetchAIResponse(userText) {
-  if (API_KEY === "YOUR_API_KEY_HERE") {
-    return "Bhai sabse pehle code mein line number 164 par jahan 'YOUR_API_KEY_HERE' likha hai, wahan apni API key daal de. Bina key ke main internet se connect nahi ho paunga!";
+  /* greetings */
+
+  if(
+    /^(hi|hello|hey|hii|hiii|namaste|namaskar|ram ram)$/.test(q) ||
+    q.includes("hello bhai") ||
+    q.includes("hi bhai") ||
+    q.includes("namaste bhai")
+  ){
+
+    return `
+Haan bhai 👋
+
+Namaste! Kaise ho?
+
+Main yahin hoon. Betul ke baare mein kuch puchna ho
+to puch sakta hai, ya normal baat bhi kar sakte hain. 😄
+`;
   }
 
-  const url = \`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=\${API_KEY}\`;
-  
-  const payload = {
-    contents: [
-      { role: "user", parts: [{ text: systemPrompt + "\\n\\nUser question: " + userText }] }
-    ]
-  };
 
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+  /* how are you */
+
+  if(
+    q.includes("kaise ho") ||
+    q.includes("kya haal") ||
+    q.includes("how are you")
+  ){
+
+    return `
+Main badhiya bhai 😄
+
+Tu bata, kya scene hai?
+
+Betul ke baare mein kuch research karni hai ya bas
+normal gup-shup?
+`;
+  }
+
+
+  /* thanks */
+
+  if(
+    q.includes("thank") ||
+    q.includes("thanks") ||
+    q.includes("dhanyavad") ||
+    q.includes("shukriya")
+  ){
+
+    return `
+Are koi baat nahi bhai 😄
+
+Jab bhi Betul ka koi sawal ho, puch lena.
+`;
+  }
+
+
+  /* bye */
+
+  if(
+    q==="bye" ||
+    q.includes("goodbye") ||
+    q.includes("chalta hu") ||
+    q.includes("chalta hoon")
+  ){
+
+    return `
+Theek hai bhai 👋
+
+Milte hain phir. Jab Betul ka koi naya sawal aaye,
+seedha yahin puch dena.
+`;
+  }
+
+
+  /* identity */
+
+  if(
+    q.includes("tum kaun") ||
+    q.includes("who are you") ||
+    q.includes("kya ho tum")
+  ){
+
+    return `
+Main Betul AI hoon 🤖📍
+
+Is website ka local assistant.
+
+Mera focus Betul district ki information ko
+normal conversation mein samjhana hai.
+`;
+  }
+
+
+  /* administration */
+
+  if(
+    /tehsil|tahsil|block|collector|prashasan|administration|nagarpalika/.test(q)
+  ){
+    return DATA.tehsil;
+  }
+
+
+  /* history */
+
+  if(
+    /history|itihaas|itihas|kherla|khedla|gond|maratha|british/.test(q)
+  ){
+    return DATA.history;
+  }
+
+
+  /* geography */
+
+  if(
+    /river|nadi|tapti|tapi|tawa|machna|geography|bhugol|pahad|satpura/.test(q)
+  ){
+    return DATA.geography;
+  }
+
+
+  /* culture */
+
+  if(
+    /culture|sanskriti|bhasha|language|tribal|adivasi|gond|korku|marathi/.test(q)
+  ){
+    return DATA.culture;
+  }
+
+
+  /* education */
+
+  if(
+    /school|college|education|padhai|btech|b tech|engineering|iit|jee|cuet|ai|machine learning|polytechnic|iti/.test(q)
+  ){
+    return DATA.education;
+  }
+
+
+  /* farming */
+
+  if(
+    /farm|farming|kheti|kisan|crop|fasal|soybean|soyabean|gehu|wheat|makka|maize|mandi|bhav|haldi/.test(q)
+  ){
+    return DATA.farming;
+  }
+
+
+  /* tourism */
+
+  if(
+    /tourism|tourist|ghumna|ghumne|place|jagah|kukru|multai|salbardi|balaji|balajipuram|muktagiri/.test(q)
+  ){
+    return DATA.tourism;
+  }
+
+
+  /* police */
+
+  if(
+    /police|thana|sho|fir|emergency|112/.test(q)
+  ){
+    return DATA.police;
+  }
+
+
+  /* contacts */
+
+  if(
+    /contact|phone|number|mobile|helpline|sp ka number|collector ka number/.test(q)
+  ){
+    return DATA.contacts;
+  }
+
+
+  /* government */
+
+  if(
+    /budget|fund|paisa|scheme|yojana|tender|government|sarkar|kharcha|expenditure/.test(q)
+  ){
+    return DATA.government;
+  }
+
+
+  /* food */
+
+  if(
+    /food|khana|khaana|famous food|poha|jalebi|samosa|sev/.test(q)
+  ){
+    return DATA.food;
+  }
+
+
+  /* basic */
+
+  if(
+    q.includes("betul") ||
+    q.includes("district") ||
+    q.includes("zila")
+  ){
+    return DATA.basic;
+  }
+
+
+  /* generic conversation */
+
+  if(
+    q.includes("kya kar rahe") ||
+    q.includes("kya kr rahe")
+  ){
+    return `
+Abhi to tere messages ka jawab de raha hoon bhai 😄
+
+Tu bol, kya scene hai?
+`;
+  }
+
+
+  if(
+    q.includes("bore") ||
+    q.includes("boring")
+  ){
+    return `
+Bored ho? 😄
+
+Chal Betul ka koi interesting topic pakadte hain.
+
+History, haunted/cultural stories, tourism, farming,
+education ya local administration—jo mann kare puch.
+`;
+  }
+
+
+  /* fallback */
+
+  return `
+Haan, samjha bhai 😄
+
+Is exact question ka answer meri current offline
+knowledge mein nahi mila.
+
+Tu thoda specific puch sakta hai, jaise:
+
+• "Multai kisliye famous hai?"
+• "Betul ki history bata"
+• "Betul mein B.Tech kaha hota hai?"
+• "Betul ke blocks kaun se hain?"
+• "Betul mein ghumne kaha ja sakte hain?"
+• "Betul ki farming kaisi hai?"
+
+Agar is assistant ko live internet/API se connect karoge,
+to current information aur bhi accurately search ki ja
+sakti hai.
+`;
+}
+
+
+/* ==========================================================
+   CHAT FUNCTIONS
+   ========================================================== */
+
+const chat=document.getElementById("chat");
+const welcome=document.getElementById("welcome");
+const main=document.getElementById("main");
+const input=document.getElementById("input");
+
+
+function scrollBottom(){
+
+  setTimeout(()=>{
+    main.scrollTo({
+      top:main.scrollHeight,
+      behavior:"smooth"
     });
-    
-    const data = await response.json();
-    return data.candidates[0].content.parts[0].text;
-  } catch (error) {
-    return "Yaar connection mein kuch error aa gaya. Internet check kar le ya API key verify kar le.";
-  }
+  },30);
+
 }
 
-async function handleSend(e) {
-  e.preventDefault();
-  const inputEl = document.getElementById('userInput');
-  const text = inputEl.value.trim();
-  if (!text) return;
-  
-  inputEl.value = '';
-  appendMessage(text, 'user');
-  showTyping();
-  
-  const reply = await fetchAIResponse(text);
-  
-  removeTyping();
-  appendMessage(reply, 'bot');
+
+function addMessage(text,type){
+
+  welcome.style.display="none";
+
+  const wrapper=document.createElement("div");
+
+  wrapper.className="msg "+type;
+
+  const bubble=document.createElement("div");
+
+  bubble.className="bubble";
+
+  /*
+    textContent is intentionally used instead of innerHTML
+    so arbitrary user text cannot inject HTML/JS.
+  */
+
+  bubble.textContent=text;
+
+  wrapper.appendChild(bubble);
+
+  if(type==="bot"){
+
+    const actions=document.createElement("div");
+
+    actions.className="actions";
+
+    const copy=document.createElement("button");
+
+    copy.className="action";
+
+    copy.textContent="Copy";
+
+    copy.onclick=()=>{
+
+      navigator.clipboard
+        .writeText(text)
+        .then(()=>{
+          copy.textContent="Copied ✓";
+
+          setTimeout(()=>{
+            copy.textContent="Copy";
+          },1200);
+        });
+
+    };
+
+    actions.appendChild(copy);
+
+    bubble.appendChild(actions);
+  }
+
+  chat.appendChild(wrapper);
+
+  scrollBottom();
 }
+
+
+function typing(){
+
+  welcome.style.display="none";
+
+  const wrapper=document.createElement("div");
+
+  wrapper.className="msg bot";
+
+  wrapper.id="typing";
+
+  wrapper.innerHTML=`
+    <div class="typing">
+      <i></i>
+      <i></i>
+      <i></i>
+    </div>
+  `;
+
+  chat.appendChild(wrapper);
+
+  scrollBottom();
+}
+
+
+function removeTyping(){
+
+  const t=document.getElementById("typing");
+
+  if(t)t.remove();
+
+}
+
+
+function process(message){
+
+  if(!message.trim())return;
+
+  addMessage(message,"user");
+
+  typing();
+
+  /*
+    Small delay gives the assistant a natural feeling.
+  */
+
+  const delay=
+    Math.min(
+      1500,
+      Math.max(
+        450,
+        500+message.length*10
+      )
+    );
+
+  setTimeout(()=>{
+
+    removeTyping();
+
+    addMessage(
+      responseFor(message),
+      "bot"
+    );
+
+  },delay);
+
+}
+
+
+function sendMessage(e){
+
+  e.preventDefault();
+
+  const value=input.value.trim();
+
+  if(!value)return;
+
+  input.value="";
+
+  process(value);
+
+}
+
+
+function quick(text){
+
+  process(text);
+
+}
+
+
+function clearChat(){
+
+  chat.innerHTML="";
+
+  welcome.style.display="block";
+
+  input.focus();
+
+}
+
+
+/* Enter automatically works through form submission */
+
+input.addEventListener("keydown",(e)=>{
+
+  if(e.key==="Enter" && !e.shiftKey){
+
+    e.preventDefault();
+
+    document
+      .querySelector(".input-box")
+      .requestSubmit();
+
+  }
+
+});
+
+
+/* Initial focus */
+
+setTimeout(()=>{
+  input.focus();
+},300);
+
 </script>
 
 </body>
