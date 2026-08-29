@@ -1,192 +1,343 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Betul Assistant by Khushank</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Alpine.js -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { 
-            font-family: 'Inter', sans-serif; 
-            /* Premium Gradient Background */
-            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
-        }
-        /* Custom Scrollbar for Smoothness */
-        .chat-scroll::-webkit-scrollbar { width: 5px; }
-        .chat-scroll::-webkit-scrollbar-track { background: transparent; }
-        .chat-scroll::-webkit-scrollbar-thumb { background: #b0bec5; border-radius: 10px; }
-        [x-cloak] { display: none !important; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Betul AI — Premium Local Assistant</title>
+
+<style>
+/* =========================================
+   10x UPGRADED UI & SMOOTH ANIMATIONS
+   ========================================= */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg-main: #050b14;
+  --bg-gradient-1: #0a192f;
+  --bg-gradient-2: #020c1b;
+  --card-bg: rgba(16, 36, 61, 0.7);
+  --card-border: rgba(79, 140, 255, 0.15);
+  --text-main: #e6f1ff;
+  --text-muted: #8892b0;
+  --accent-primary: #4f8cff;
+  --accent-hover: #2563eb;
+  --accent-gradient: linear-gradient(135deg, #4f8cff, #2563eb);
+  --bot-msg-bg: rgba(30, 58, 95, 0.6);
+  --user-msg-bg: var(--accent-gradient);
+  --success: #64ffda;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-main);
+  background: radial-gradient(circle at top left, var(--bg-gradient-1) 0%, var(--bg-main) 50%, var(--bg-gradient-2) 100%);
+  color: var(--text-main);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 900px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: url('https://www.transparenttextures.com/patterns/stardust.png');
+}
+
+/* HEADER */
+header {
+  height: 75px;
+  padding: 0 24px;
+  background: rgba(5, 11, 20, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--card-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+}
+
+.brand { display: flex; align-items: center; gap: 16px; }
+
+.logo {
+  width: 48px; height: 48px;
+  border-radius: 16px;
+  display: grid; place-items: center;
+  font-size: 24px;
+  background: var(--accent-gradient);
+  box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
+  animation: pulseLogo 3s infinite alternate;
+}
+
+@keyframes pulseLogo {
+  0% { box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3); }
+  100% { box-shadow: 0 4px 30px rgba(37, 99, 235, 0.6); }
+}
+
+.brand-text h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+.brand-text p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+.status {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--success); font-weight: 500;
+  background: rgba(100, 255, 218, 0.1);
+  padding: 6px 12px; border-radius: 20px;
+}
+.status-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success); }
+
+/* MAIN CHAT AREA */
+main {
+  flex: 1; overflow-y: auto;
+  padding: 30px 20px 120px;
+  scroll-behavior: smooth;
+}
+main::-webkit-scrollbar { width: 6px; }
+main::-webkit-scrollbar-thumb { background: rgba(136, 146, 176, 0.2); border-radius: 10px; }
+
+.welcome-screen { margin-bottom: 40px; text-align: center; animation: fadeIn 0.8s ease; }
+.tag { display: inline-block; color: var(--accent-primary); font-size: 12px; font-weight: 700; letter-spacing: 2px; padding: 6px 14px; border: 1px solid var(--accent-primary); border-radius: 20px; margin-bottom: 20px; }
+.welcome-screen h2 { font-size: clamp(32px, 5vw, 48px); line-height: 1.2; margin-bottom: 16px; font-weight: 800; }
+.welcome-screen p { color: var(--text-muted); font-size: 15px; max-width: 600px; margin: 0 auto 24px; line-height: 1.6; }
+
+.quick-prompts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 700px; margin: auto; }
+.quick-prompts button {
+  background: rgba(16, 36, 61, 0.5); border: 1px solid var(--card-border);
+  color: var(--text-main); border-radius: 12px; padding: 12px 18px;
+  font-size: 14px; cursor: pointer; backdrop-filter: blur(5px);
+  transition: all 0.3s ease; display: flex; align-items: center; gap: 8px;
+}
+.quick-prompts button:hover { background: var(--accent-primary); border-color: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3); }
+
+/* CHAT BUBBLES */
+.chat-container { display: flex; flex-direction: column; gap: 20px; }
+.msg-wrapper { display: flex; width: 100%; animation: slideUp 0.4s cubic-bezier(0.1, 0.8, 0.2, 1) forwards; opacity: 0; transform: translateY(15px); }
+.msg-wrapper.user { justify-content: flex-end; }
+.msg-wrapper.bot { justify-content: flex-start; }
+
+.bubble { max-width: 80%; padding: 16px 20px; font-size: 15.5px; line-height: 1.6; position: relative; }
+.user .bubble { background: var(--user-msg-bg); color: #fff; border-radius: 20px 20px 4px 20px; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2); }
+.bot .bubble { background: var(--bot-msg-bg); border: 1px solid var(--card-border); border-radius: 20px 20px 20px 4px; backdrop-filter: blur(8px); }
+
+/* TYPING INDICATOR */
+.typing { display: flex; gap: 6px; padding: 16px 20px; background: var(--bot-msg-bg); border: 1px solid var(--card-border); border-radius: 20px 20px 20px 4px; width: fit-content; }
+.dot { width: 8px; height: 8px; background: var(--text-muted); border-radius: 50%; animation: blink 1.4s infinite both; }
+.dot:nth-child(1) { animation-delay: 0.2s; }
+.dot:nth-child(2) { animation-delay: 0.4s; }
+.dot:nth-child(3) { animation-delay: 0.6s; }
+
+/* COMPOSER */
+.composer-area { position: absolute; bottom: 0; left: 0; right: 0; padding: 20px; background: linear-gradient(to top, rgba(5, 11, 20, 1) 70%, transparent); }
+.input-box { display: flex; gap: 12px; max-width: 860px; margin: auto; background: rgba(16, 36, 61, 0.85); backdrop-filter: blur(15px); border: 1px solid var(--card-border); padding: 8px; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); transition: border-color 0.3s ease; }
+.input-box:focus-within { border-color: var(--accent-primary); }
+.input-box input { flex: 1; background: transparent; border: none; outline: none; color: white; font-size: 16px; padding: 12px 16px; font-family: inherit; }
+.input-box input::placeholder { color: #5a7194; }
+.send-btn { background: var(--accent-primary); border: none; width: 45px; height: 45px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; transition: 0.3s; color: white; }
+.send-btn:hover { background: var(--accent-hover); transform: scale(1.05); }
+.send-btn svg { width: 20px; height: 20px; transform: translateX(1px); }
+
+@keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes blink { 0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+
+@media (max-width: 600px) {
+  header { padding: 0 16px; height: 65px; }
+  .status { display: none; }
+  .welcome-screen h2 { font-size: 32px; }
+  .bubble { max-width: 90%; font-size: 14.5px; padding: 14px 18px; }
+  .composer-area { padding: 15px; }
+  .input-box { border-radius: 20px; }
+}
+</style>
 </head>
-<body class="h-screen flex flex-col justify-center items-center p-0 md:p-6" x-data="betulChatbot()">
+<body>
 
-    <!-- Premium App Container -->
-    <div class="w-full max-w-4xl h-full md:h-[92vh] bg-[#f8f9fa] md:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-white/50 backdrop-blur-sm">
-        
-        <!-- Header -->
-        <header class="bg-gradient-to-r from-[#0f2027] via-[#203a43] to-[#2c5364] text-white px-6 py-4 flex items-center justify-between shadow-lg z-10">
-            <div class="flex items-center gap-4">
-                <div class="bg-white/10 p-2.5 rounded-full shadow-inner border border-white/20">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-xl font-bold tracking-wide">Betul District AI</h1>
-                    <p class="text-xs text-emerald-200 flex items-center gap-1.5 mt-0.5 font-medium">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span> Powered by Khushank
-                    </p>
-                </div>
-            </div>
-        </header>
+<div class="app-container">
+  <header>
+    <div class="brand">
+      <div class="logo">📍</div>
+      <div class="brand-text">
+        <h1>Betul AI</h1>
+        <p>Premium Local Knowledge</p>
+      </div>
+    </div>
+    <div class="status">
+      <div class="status-dot"></div>
+      Online
+    </div>
+  </header>
 
-        <!-- Chat Area -->
-        <main class="flex-1 overflow-y-auto p-4 md:p-6 space-y-5 chat-scroll bg-transparent" x-ref="chatBox">
-            
-            <!-- Default Welcome Message -->
-            <div class="flex items-end gap-3 animate-fade-in-up">
-                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#203a43] to-[#0f2027] flex justify-center items-center text-white font-bold text-sm shrink-0 shadow-md border border-slate-600">AI</div>
-                <div class="bg-white text-slate-800 px-5 py-3.5 rounded-2xl rounded-bl-none shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] text-[15px] leading-relaxed max-w-[85%] border border-slate-100 whitespace-pre-line">
-                    Greetings! 🙏 मैं एक चैटबॉट हूँ जिसे Khushank ने बनाया है और मैं बैतूल जिले की जानकारी रखता हूँ। 
-                    बताइये मैं आपकी क्या मदद कर सकता हूँ?
-                </div>
-            </div>
-
-            <!-- Dynamic Messages -->
-            <template x-for="msg in messages" :key="msg.id">
-                <div :class="msg.sender === 'user' ? 'flex justify-end animate-fade-in-up' : 'flex items-end gap-3 animate-fade-in-up'">
-                    
-                    <!-- Bot Avatar -->
-                    <div x-show="msg.sender === 'bot'" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#203a43] to-[#0f2027] flex justify-center items-center text-white font-bold text-sm shrink-0 shadow-md border border-slate-600">AI</div>
-                    
-                    <!-- Message Bubble (Using whitespace-pre-line for clean text formatting without HTML code) -->
-                    <div :class="msg.sender === 'user' ? 'bg-[#2c5364] text-white rounded-2xl rounded-br-none shadow-md' : 'bg-white text-slate-800 rounded-2xl rounded-bl-none shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border border-slate-100'" 
-                         class="px-5 py-3.5 text-[15px] leading-relaxed max-w-[85%] break-words whitespace-pre-line">
-                        <span x-text="msg.text"></span>
-                    </div>
-                </div>
-            </template>
-
-            <!-- Typing Indicator -->
-            <div x-show="isTyping" x-cloak class="flex items-end gap-3">
-                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#203a43] to-[#0f2027] flex justify-center items-center text-white font-bold text-sm shrink-0 shadow-md border border-slate-600">AI</div>
-                <div class="bg-white px-5 py-4 rounded-2xl rounded-bl-none shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] flex items-center gap-1.5 border border-slate-100">
-                    <div class="w-2 h-2 bg-slate-400 rounded-full animate-bounce"></div>
-                    <div class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.15s"></div>
-                    <div class="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0.3s"></div>
-                </div>
-            </div>
-        </main>
-
-        <!-- Input Area -->
-        <footer class="bg-white p-4 border-t border-slate-200">
-            <form @submit.prevent="sendMessage" class="flex items-center gap-3 bg-slate-50 p-1.5 rounded-2xl border border-slate-200 focus-within:border-[#2c5364] focus-within:ring-2 focus-within:ring-[#2c5364]/20 transition-all shadow-sm">
-                <input type="text" 
-                       x-model="userInput" 
-                       placeholder="बैतूल के बारे में पूछें (जैसे: बोरदेही, कृषि, इतिहास)..." 
-                       class="flex-1 bg-transparent border-none px-4 py-2.5 text-[15px] focus:outline-none text-slate-800 placeholder-slate-400"
-                       autocomplete="off">
-                <button type="submit" 
-                        :disabled="!userInput.trim()"
-                        class="bg-[#2c5364] text-white p-3 rounded-xl hover:bg-[#0f2027] transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md active:scale-95">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd" />
-                    </svg>
-                </button>
-            </form>
-        </footer>
+  <main id="main">
+    <div class="welcome-screen" id="welcome">
+      <div class="tag">BETUL • MADHYA PRADESH</div>
+      <h2>Aapka apna <br> Smart Assistant.</h2>
+      <p>Bhai, Hindi, Hinglish ya English mein puch le. Betul ki history, ghumne ki jagah, farming, education (B.Tech wagaira), ya tehsil ke baare mein.</p>
+      
+      <div class="quick-prompts">
+        <button onclick="sendQuick('Betul mein ghumne ki best jagah batao?')">🏞️ Tourism</button>
+        <button onclick="sendQuick('Farming aur crops ka kya scene hai?')">🌾 Farming Trends</button>
+        <button onclick="sendQuick('Betul ka itihaas kya hai?')">📜 History & Forts</button>
+        <button onclick="sendQuick('Colleges aur education ke baare mein batao')">🎓 Education & AI</button>
+        <button onclick="sendQuick('Yahan khane mein kya famous hai?')">🍔 Local Food</button>
+      </div>
     </div>
 
-    <!-- Logic -->
-    <script>
-        function betulChatbot() {
-            return {
-                userInput: '',
-                isTyping: false,
-                messages: [],
-                
-                // Pure Text Knowledge Base - Bullet points are created using \n (Line Breaks)
-                knowledgeBase: [
-                    { 
-                        keywords: ['bordehi', 'बोरदेही', 'pincode', 'पिन'], 
-                        answer: 'बोरदेही (अमला तहसील) की सटीक जानकारी:\n• पिन कोड: 460554\n• जनसंख्या (2011): 2,821 (584 घर)\n• साक्षरता दर: 84.91% (जिले के औसत 68.9% से काफी बेहतर)\n• रेलवे कनेक्टिविटी: बरछी रोड स्टेशन (~1 km) और बोरधाई स्टेशन (~6 km)\n• स्वास्थ्य: यहाँ प्राथमिक स्वास्थ्य केंद्र (PHC) उपलब्ध है[span_2](start_span)[span_2](end_span)[span_3](start_span)[span_3](end_span)।' 
-                    },
-                    { 
-                        keywords: ['mandi', 'rate', 'भाव', 'bhav', 'soybean', 'wheat', 'गेहूं', 'मक्का', 'सोयाबीन', 'crop', 'agriculture', 'kheti', 'खेती'], 
-                        answer: 'बैतूल की मंडियों के प्रमुख मोडल भाव (अगस्त 2026 के अनुसार):\n• सरसों: ₹7,001/qtl\n• उड़द: ₹7,000/qtl\n• सोयाबीन: ₹5,782/qtl (मुलताई में ~₹5,900 और भैंसदेही में ~₹6,700 तक दर्ज)\n• गेहूं: ₹2,610/qtl\n• मक्का: ₹2,411/qtl\nजिले की अर्थव्यवस्था कृषि पर गहराई से निर्भर है[span_4](start_span)[span_4](end_span)[span_5](start_span)[span_5](end_span)।' 
-                    },
-                    { 
-                        keywords: ['geography', 'nadi', 'नदी', 'river', 'tapti', 'ताप्ती', 'tawa', 'तवा'], 
-                        answer: 'बैतूल जिले की प्रमुख नदियां:\n• ताप्ती (Tapi): इसका उद्गम मुलताई (मूलाप्तती) से होता है। यह पश्चिम की ओर बहती है।\n• तवा: जिले के उत्तर-पूर्व से प्रवेश करती है।\n• माचना: लगभग 185 किमी लंबी है जो तवा से मिलती है।\n• अन्य नदियां: वर्धा, बेल, मोरंड, पूर्णा और गंजाल[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span)।' 
-                    },
-                    { 
-                        keywords: ['mla', 'vidhayak', 'mp', 'सांसद', 'विधायक', 'election', 'चुनाव'], 
-                        answer: 'बैतूल जिले के जन प्रतिनिधि (2023 चुनाव के आधार पर):\n• सांसद (लोकसभा): दुर्गा दास उइके (ST)\n• बैतूल MLA: हेमंत विजय खंडेलवाल\n• मुलताई MLA: चंद्रशेखर देशमुख\n• अमला MLA: डॉ. योगेश पंडाग्रे (SC)\n• भैंसदेही MLA: महेंद्र सिंह चौहान (ST)\n• घोड़ाडोंगरी MLA: गंगा सज्जन सिंह उइके (ST)[span_8](start_span)[span_8](end_span)[span_9](start_span)[span_9](end_span)।' 
-                    },
-                    { 
-                        keywords: ['admin', 'तहसील', 'tehsil', 'block', 'कलेक्टर', 'collector', 'sp', 'police'], 
-                        answer: 'बैतूल जिले का प्रशासनिक ढांचा:\n• विकासखंड (Blocks): 10\n• तहसीलें: 11 (बैतूल, बैतूल नगर, मुलताई, अमला, भैंसदेही, आथनेर, शाहपुर, घोड़ाडोंगरी, चिचोली, भीमपुर, प्रभात पट्टन)\n• कलेक्टर: डॉ. सौरभ संजय सोनवणे\n• SP (पुलिस अधीक्षक): वीरेंद्र जैन (बैतूल नगर डायरेक्टरी के अनुसार)[span_10](start_span)[span_10](end_span)[span_11](start_span)[span_11](end_span)।' 
-                    },
-                    { 
-                        keywords: ['corruption', 'scam', 'ghotala', 'घोटाला', 'fraud'], 
-                        answer: 'जिले में हाल ही में सामने आए मुख्य मामले (जांच/FIR स्तर पर):\n• स्वच्छ भारत मिशन: 2025 में भीमपुर और चिचोली जनपद में लगभग ₹13.21 करोड़ की गड़बड़ी की जांच।\n• ट्राइबल हॉस्टल: बिजली बिलों में ~₹40 लाख की अनियमितता का आरोप (2026)।\n• साइबर-फ्रॉड: बैतूल पुलिस द्वारा ₹9.84 करोड़ के एक संगठित फ्रॉड का भंडाफोड़[span_12](start_span)[span_12](end_span)[span_13](start_span)[span_13](end_span)।' 
-                    },
-                    { 
-                        keywords: ['population', 'census', 'जनसंख्या', 'tribal', 'आदिवासी', 'gond', 'korku'], 
-                        answer: 'बैतूल जिले की जनसांख्यिकी (2011 सेंसस):\n• कुल जनसंख्या: 15,75,247\n• लिंग अनुपात: 970 महिलाएं (प्रति 1000 पुरुष)\n• साक्षरता दर: 68.9% (महिला साक्षरता 60.9%)\n• आदिवासी वर्ग: कुल आबादी का 42.34% ST है, जिसमें गोंड और कोरकू प्रमुख हैं[span_14](start_span)[span_14](end_span)[span_15](start_span)[span_15](end_span)।' 
-                    },
-                    { 
-                        keywords: ['history', 'इतिहास', 'kherla', 'खेरला'], 
-                        answer: 'बैतूल का इतिहास बहुत प्राचीन है:\n• यहां वाकाटक, राष्ट्रकूट, मालवा सल्तनत, मुग़ल और मराठा (भोंसले) शासकों का प्रभाव रहा।\n• "खेरला" (Kherla) मध्यकालीन इतिहास में गोंड राजवंश का एक बहुत महत्वपूर्ण राजनीतिक और सैन्य केंद्र था[span_16](start_span)[span_16](end_span)[span_17](start_span)[span_17](end_span)।' 
-                    }
-                ],
+    <div class="chat-container" id="chat"></div>
+  </main>
 
-                sendMessage() {
-                    const text = this.userInput.trim();
-                    if (!text) return;
+  <div class="composer-area">
+    <form class="input-box" onsubmit="handleSend(event)">
+      <input type="text" id="userInput" placeholder="Jaise: Multai kisliye famous hai?..." autocomplete="off">
+      <button type="submit" class="send-btn">
+        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+      </button>
+    </form>
+  </div>
+</div>
 
-                    // Add user message
-                    this.messages.push({ id: Date.now(), sender: 'user', text: text });
-                    this.userInput = '';
-                    this.scrollToBottom();
+<script>
+/* ==========================================================
+   ADVANCED KNOWLEDGE ENGINE
+   ========================================================== */
+const KNOWLEDGE = {
+  greetings: `Haan bhai, Ram Ram! 👋 Kaise ho?\nMain Betul AI hoon. Betul district ke baare mein kuch bhi puchna hai toh bindaas puch. History, geography, farming, colleges—sab pata hai apne ko. Batao, kya janna hai?`,
+  
+  how_are_you: `Main ekdum badhiya bhai! Server par thanda-thanda cool hoon. 🤖❄️\nAap sunao, padhai likhai ya kheti-baari kaisa chal raha hai? Betul ke baare mein kya info chahiye aaj?`,
+  
+  basic: `Betul Madhya Pradesh ka ek shaandaar southern district hai, jo Satpura ki vadiyon mein basa hai.\n\n2011 ke hisaab se yahan ki population around 15.75 lakh thi. Ye area apne ghane jangal, tribal culture, aur Tapti nadi ke udgam (Multai) ke liye jaana jata hai. Current administration mein Dr. Saurabh Sanjay Sonawane Collector hain. Kuch specific janna hai?`,
+  
+  administration: `Betul ka administration kafi spread out hai. Yahan **11 Tehsils** hain:\n1. Betul\n2. Betul Nagar\n3. Multai\n4. Amla\n5. Bhainsdehi\n6. Athner\n7. Shahpur\n8. Ghoradongri\n9. Chicholi\n10. Bhimpur\n11. Prabhat Pattan\n\nBlocks ki baat karein to 10 development blocks hain. Bordehi aur aisi aur bhi jagah police aur local admin ke under well-connected hain.`,
+  
+  geography: `Betul ki geography ekdum mast hai—poora Satpura plateau par hai. North mein Narmada valley aur south mein Maharashtra ke Berar plains.\n\nYahan ki main rivers hain: **Tapti (Tapi)**, Tawa, Machna, aur Morand. Tapti ka origin Multai se hota hai, jo religious aur geographical dono hisaab se bahut important hai.`,
+  
+  history: `Betul ka itihaas bahut deep hai bhai. Yahan Vakataka, Rashtrakuta aur Gond raajao ka time raha hai.\n\nSabse famous hai **Khedla Fort (Khedladurga)**. Ye Gond history ka major center tha aur baad mein Malwa Sultans aur Marathas (Bhonslas) ke under bhi aaya. British era mein Betul ek important center ban gaya tha timber aur railway line ki wajah se.`,
+  
+  culture: `Betul mein culture ka jabardast mix milta hai. North side mein Bundelkhandi aur Hindi chalti hai, aur South (jaise Multai/Bhainsdehi) mein Marathi ka strong influence hai.\n\nIske alawa Gond aur Korku aadiwasi samaj ka culture yahan ki asli pehchaan hai. Bhoot Mela (Malajpur) aur tribal festivals yahan ke core cultural events hain.`,
+  
+  education: `Betul mein education tezi se aage badh rahi hai. Govt J.H. College (College of Excellence), Govt Girls College, aur Polytechnics to hain hi.\n\nAaj kal yahan ke bachhe sirf traditional courses tak seemit nahi hain. Bohat se 12th pass students (jinhe 85%+ milta hai) direct B.Tech, Computer Science (CS), aur Artificial Intelligence (AI) ya Machine Learning mein career target kar rahe hain. JEE Main aur CUET dekar log aage badh rahe hain.`,
+  
+  farming: `Betul basically ek agriculture-driven district hai. Traditional faslein jaise Soybean, Gehu (Wheat), Makka (Maize), Chana, aur Moong to hain hi.\n\nLekin ek naya trend chal pada hai: **Medicinal aur Alternative Farming**. Bordehi, Betul aur aas-paas ke kisan ab Kaali Haldi (Black Turmeric), Akarkara, aur Sarpagandha jaisi cash crops try kar rahe hain. 1 acre mein inka yield aur market rate traditional crops se kahin zyada milta hai agar sahi tareeqe se intercropping ki jaye.`,
+  
+  tourism: `Bhai Betul mein ghumne ke liye ek no. jagahon ki list hai:\n\n1. **Kukru Khamla**: Ekdum hill station wali vibes (Satpura ka scenic view).\n2. **Multai (Tapti Udgam)**: Pavitra Tapti nadi ka origin.\n3. **Rukamani Balaji Temple (Balajipuram)**: South-Indian architecture mein bana bada mandir.\n4. **Salbardi**: Shiva temple aur caves ke liye famous.\n5. **Khedla Fort**: History lovers ke liye.\n6. **Malajpur**: Jiska Bhoot Mela poore India mein famous hai.`,
+  
+  food: `Khane peene ke shoukeen ho? Betul mein MP aur Maharashtra dono ka taste milta hai.\n\nSubah-subah Poha-Jalebi aur Samosa to har nukkad par milega. Maharashtra border pass hone ki wajah se Vada Pav, Misal, aur Ghatiya (Sev) ka trend bhi solid hai. Aur desi gaon ka khana (Dhaba style) to alag hi level ka hai.`,
+  
+  police_contacts: `Betul SP office ka number 07141-233212 hai. \nYahan major Police Stations mein: Betul (Ganj/Bazar), Multai, Amla, Bordehi, Shahpur, Bhainsdehi aur Chicholi aate hain. \nEmergencies ke liye 100/112 dial karo. Women Helpline 1091 hai.`,
+  
+  unknown: `Yaar is exact sawal ka data mere paas abhi offline memory mein nahi hai. 😅\n\nThoda aur clear pucho, jaise:\n- Betul ki history?\n- Multai kisliye famous hai?\n- Farming aur crops ki details?\n- Education (B.Tech/Colleges) ki info?`
+};
 
-                    // Trigger bot typing
-                    this.isTyping = true;
+/* ==========================================================
+   SMART INTENT MATCHING
+   ========================================================== */
+const INTENTS = [
+  { keywords: /\b(hi|hello|hey|namaste|ram ram|kaise|kya haal)\b/i, key: "greetings" },
+  { keywords: /\b(tum kaise|how are you|kya bolte|kaise ho)\b/i, key: "how_are_you" },
+  { keywords: /\b(tehsil|block|prashasan|administration|collector|nagarpalika)\b/i, key: "administration" },
+  { keywords: /\b(history|itihaas|purana|ancient|kherla|khedla|gond)\b/i, key: "history" },
+  { keywords: /\b(river|nadi|geography|tapti|tapi|tawa|machna|pahad)\b/i, key: "geography" },
+  { keywords: /\b(culture|bhasha|language|tribal|korku|mela|malajpur)\b/i, key: "culture" },
+  { keywords: /\b(school|college|education|padhai|b.tech|btech|ai|engineering|cuet|jee)\b/i, key: "education" },
+  { keywords: /\b(farm|kheti|kisan|crop|soybean|wheat|haldi|akarkara|sarpagandha|turmeric|mandi|bhav)\b/i, key: "farming" },
+  { keywords: /\b(tourist|tourism|ghumna|place|balaji|kukru|multai|salbardi)\b/i, key: "tourism" },
+  { keywords: /\b(food|khana|famous kya hai|khana|poha|jalebi)\b/i, key: "food" },
+  { keywords: /\b(police|fir|thana|sho|contact|sp|bordehi)\b/i, key: "police_contacts" },
+  { keywords: /\b(betul|district|zila|basic)\b/i, key: "basic" }
+];
 
-                    setTimeout(() => {
-                        this.isTyping = false;
-                        let reply = this.findAnswer(text);
-                        this.messages.push({ id: Date.now() + 1, sender: 'bot', text: reply });
-                        this.scrollToBottom();
-                    }, 600);
-                },
+/* ==========================================================
+   CORE LOGIC & UI FUNCTIONS
+   ========================================================== */
+const chatArea = document.getElementById("chat");
+const welcomeScreen = document.getElementById("welcome");
+const mainScroll = document.getElementById("main");
 
-                findAnswer(query) {
-                    const lowerQuery = query.toLowerCase();
-                    
-                    for (let item of this.knowledgeBase) {
-                        if (item.keywords.some(keyword => lowerQuery.includes(keyword))) {
-                            return item.answer;
-                        }
-                    }
+function getBotResponse(input) {
+  let text = input.toLowerCase().replace(/[?!.,]/g, "").trim();
+  for (let intent of INTENTS) {
+    if (intent.keywords.test(text)) return KNOWLEDGE[intent.key];
+  }
+  return KNOWLEDGE.unknown;
+}
 
-                    return "माफ़ कीजिये, मेरे पास अभी इस विशिष्ट विषय की सटीक जानकारी नहीं है। लेकिन आप मुझसे बैतूल के इतिहास, नदियों (ताप्ती), तहसीलों (बोरदेही, मुलताई), कृषि मंडियों, विधायकों या प्रशासनिक जानकारियों के बारे में पूछ सकते हैं।";
-                },
+function scrollToBottom() {
+  setTimeout(() => {
+    mainScroll.scrollTo({ top: mainScroll.scrollHeight, behavior: 'smooth' });
+  }, 50);
+}
 
-                scrollToBottom() {
-                    this.$nextTick(() => {
-                        const container = this.$refs.chatBox;
-                        if (container) {
-                            container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
-                        }
-                    });
-                }
-            }
-        }
-    </script>
+function appendMessage(text, sender) {
+  if (welcomeScreen.style.display !== 'none') {
+    welcomeScreen.style.display = 'none';
+  }
+  
+  const msgWrapper = document.createElement('div');
+  msgWrapper.className = `msg-wrapper ${sender}`;
+  
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  // preserve line breaks
+  bubble.innerHTML = text.replace(/\n/g, '<br>');
+  
+  msgWrapper.appendChild(bubble);
+  chatArea.appendChild(msgWrapper);
+  scrollToBottom();
+}
+
+function showTyping() {
+  if (welcomeScreen.style.display !== 'none') welcomeScreen.style.display = 'none';
+  
+  const wrapper = document.createElement('div');
+  wrapper.className = `msg-wrapper bot typing-wrapper`;
+  wrapper.id = "typingIndicator";
+  
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'typing';
+  typingDiv.innerHTML = `<div class="dot"></div><div class="dot"></div><div class="dot"></div>`;
+  
+  wrapper.appendChild(typingDiv);
+  chatArea.appendChild(wrapper);
+  scrollToBottom();
+}
+
+function removeTyping() {
+  const indicator = document.getElementById("typingIndicator");
+  if (indicator) indicator.remove();
+}
+
+function processUserMessage(msg) {
+  appendMessage(msg, 'user');
+  showTyping();
+  
+  // Simulate AI processing delay for realistic feel (800ms - 1.5s)
+  const delay = Math.random() * 700 + 800;
+  
+  setTimeout(() => {
+    removeTyping();
+    const reply = getBotResponse(msg);
+    appendMessage(reply, 'bot');
+  }, delay);
+}
+
+function handleSend(e) {
+  e.preventDefault();
+  const inputEl = document.getElementById('userInput');
+  const text = inputEl.value.trim();
+  if (!text) return;
+  inputEl.value = '';
+  processUserMessage(text);
+}
+
+function sendQuick(text) {
+  processUserMessage(text);
+}
+</script>
+
 </body>
 </html>
